@@ -1,0 +1,6 @@
+{
+  "name": "PropCraft AI",
+  "description": "Instant AI Property Listing, Airbnb Welcome Guide & Real Estate Marketing Generator for real estate agents, landlords, and short-term rental hosts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

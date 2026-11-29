@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "PropCraft AI — Property Marketing & Host Kit",
+  "short_name": "PropCraft",
+  "description": "Instant AI Property Listing, Airbnb Welcome Guide & Real Estate Marketing Generator for agents, landlords, and short-term rental hosts.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0F172A",
+  "background_color": "#FFFFFF",
+  "categories": ["business", "productivity", "finance"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
