@@ -2,6 +2,7 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import { formatMoney } from '../data/currencies';
 import { PlanTier } from '../types/propcraft';
+import { APP_CONFIG } from '../config';
 
 interface PricingSectionProps {
   selectedCurrency: string;
@@ -14,8 +15,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   rates,
   onSelectPlanAndScroll,
 }) => {
-  const singleLocal = formatMoney(25, selectedCurrency, rates);
-  const agencyLocal = formatMoney(59, selectedCurrency, rates);
+  const singleLocal = formatMoney(APP_CONFIG.pricing.singlePropertyUsd, selectedCurrency, rates);
+  const agencyLocal = formatMoney(APP_CONFIG.pricing.agencyMonthlyUsd, selectedCurrency, rates);
   const kesRate = rates['KES'] ?? 129;
 
   return (
@@ -54,7 +55,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   {singleLocal}
                 </div>
                 <div className="font-mono text-[11px] text-slate-500 tabular-nums">
-                  $25 USD · KES {Math.round(25 * kesRate).toLocaleString()}
+                  ${APP_CONFIG.pricing.singlePropertyUsd} USD · KES {Math.round(APP_CONFIG.pricing.singlePropertyUsd * kesRate).toLocaleString()}
                 </div>
               </div>
             </div>
@@ -111,7 +112,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   <span className="text-xs font-normal text-slate-300">/mo</span>
                 </div>
                 <div className="font-mono text-[11px] text-slate-300 tabular-nums">
-                  $59/mo · KES {Math.round(59 * kesRate).toLocaleString()}/mo
+                  ${APP_CONFIG.pricing.agencyMonthlyUsd}/mo · KES {Math.round(APP_CONFIG.pricing.agencyMonthlyUsd * kesRate).toLocaleString()}/mo
                 </div>
               </div>
             </div>

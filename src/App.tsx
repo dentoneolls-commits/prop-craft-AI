@@ -19,7 +19,6 @@ import {
 
 const DRAFT_STORAGE_KEY = 'propcraft_property_draft_v1';
 const SAVED_LIBRARY_KEY = 'propcraft_unlocked_library_v1';
-const AUTH_TOKEN_KEY = 'propcraft_unlock_token_v1';
 
 const DEFAULT_PROPERTY_INPUT: PropertyInput = {
   propertyTitle: '',
@@ -85,13 +84,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<BundleTab>(currentSeoPage.defaultTab);
   const [kitResponse, setKitResponse] = useState<GenerateKitResponse | null>(null);
   const [selectedTier, setSelectedTier] = useState<PlanTier>('single');
-  const [unlockToken, setUnlockToken] = useState<string>(() => {
-    try {
-      return localStorage.getItem(AUTH_TOKEN_KEY) || '';
-    } catch {
-      return '';
-    }
-  });
+  const [unlockToken, setUnlockToken] = useState<string>('');
   const [savedLibrary, setSavedLibrary] = useState<FullPropertyKit[]>(() => {
     try {
       const raw = localStorage.getItem(SAVED_LIBRARY_KEY);
@@ -253,11 +246,6 @@ export default function App() {
 
   const handleUnlocked = (res: UnlockResponse) => {
     setUnlockToken(res.token);
-    try {
-      localStorage.setItem(AUTH_TOKEN_KEY, res.token);
-    } catch {
-      // ignore
-    }
 
     setKitResponse((prev) =>
       prev
@@ -297,11 +285,6 @@ export default function App() {
     fullKit?: unknown;
   }) => {
     setUnlockToken(data.token);
-    try {
-      localStorage.setItem(AUTH_TOKEN_KEY, data.token);
-    } catch {
-      // ignore
-    }
 
     if (data.fullKit) {
       const kit = data.fullKit as FullPropertyKit;

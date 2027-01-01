@@ -1,47 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://propcraft.ai/</loc>
+    <loc>https://example.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://propcraft.ai/airbnb-description-generator</loc>
+    <loc>https://example.com/airbnb-description-generator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://propcraft.ai/real-estate-listing-writer</loc>
+    <loc>https://example.com/real-estate-listing-writer</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://propcraft.ai/airbnb-house-rules-template</loc>
+    <loc>https://example.com/airbnb-house-rules-template</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://propcraft.ai/rental-yield-calculator</loc>
+    <loc>https://example.com/rental-yield-calculator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://propcraft.ai/property-instagram-captions</loc>
+    <loc>https://example.com/property-instagram-captions</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://propcraft.ai/landlord-tenant-screening-kit</loc>
+    <loc>https://example.com/landlord-tenant-screening-kit</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://propcraft.ai/luxury-villa-listing-generator</loc>
+    <loc>https://example.com/luxury-villa-listing-generator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://propcraft.ai/commercial-property-brochure</loc>
+    <loc>https://example.com/commercial-property-brochure</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

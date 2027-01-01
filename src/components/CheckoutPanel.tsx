@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { formatMoney } from '../data/currencies';
 import { PlanTier, UnlockResponse } from '../types/propcraft';
+import { APP_CONFIG } from '../config';
 
 interface CheckoutPanelProps {
   kitId: string | null;
@@ -21,9 +22,14 @@ interface CheckoutPanelProps {
   onRequestGenerateFirst?: () => void;
 }
 
-const POCHI_MASKED = '070X XXX 715';
-const POCHI_REVEALED = '0707 312 715';
-const POCHI_COPY_RAW = '0707312715';
+const phone = APP_CONFIG.paymentPhone;
+const digitsOnly = phone.replace(/\D/g, '');
+const POCHI_MASKED =
+  digitsOnly.length >= 10
+    ? `${digitsOnly.slice(0, 4)} XXX ${digitsOnly.slice(-3)}`
+    : '+1-XXX-XXX-0000';
+const POCHI_REVEALED = phone;
+const POCHI_COPY_RAW = phone;
 
 export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
   kitId,
@@ -52,7 +58,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
   const [cardError, setCardError] = useState('');
   const [cardLoading, setCardLoading] = useState(false);
 
-  const usdPrice = selectedTier === 'agency' ? 59 : 25;
+  const usdPrice = selectedTier === 'agency' ? APP_CONFIG.pricing.agencyMonthlyUsd : APP_CONFIG.pricing.singlePropertyUsd;
   const kesRate = rates['KES'] ?? 129;
   const kesExactAmount = Math.round(usdPrice * kesRate);
   const displayLocalPrice = formatMoney(usdPrice, selectedCurrency, rates);
@@ -88,7 +94,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
     const cleaned = receiptCode.trim().toUpperCase();
     if (!/^[A-Z0-9]{10}$/.test(cleaned)) {
       setMpesaError(
-        'Enter a valid 10-character M-Pesa receipt code (e.g. SLK8492ABC).'
+        'Enter a valid 10-character M-Pesa receipt code (e.g. XXXXXXXXXX).'
       );
       return;
     }
@@ -204,7 +210,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
               Single Property Kit
             </span>
             <span className="font-mono text-sm font-bold text-[#0F172A] tabular-nums">
-              {formatMoney(25, selectedCurrency, rates)}
+              {formatMoney(APP_CONFIG.pricing.singlePropertyUsd, selectedCurrency, rates)}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
@@ -227,7 +233,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
               Agency &amp; Superhost
             </span>
             <span className="font-mono text-sm font-bold text-[#0F172A] tabular-nums">
-              {formatMoney(59, selectedCurrency, rates)}/mo
+              {formatMoney(APP_CONFIG.pricing.agencyMonthlyUsd, selectedCurrency, rates)}/mo
             </span>
           </div>
           <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
@@ -351,7 +357,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
               onChange={(e) =>
                 setReceiptCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
               }
-              placeholder="e.g. SLK8492ABC"
+              placeholder="e.g. XXXXXXXXXX"
               className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 font-mono text-sm uppercase tracking-wider text-slate-900 placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
             />
             <p className="mt-1 text-[11px] text-slate-500">
@@ -427,7 +433,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
               type="email"
               value={billingEmail}
               onChange={(e) => setBillingEmail(e.target.value)}
-              placeholder="agent@luxuryrealty.com"
+              placeholder="support@example.com"
               className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -452,7 +458,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
                     .replace(/(\d{4})(?=\d)/g, '$1 ')
                 )
               }
-              placeholder="4242 4242 4242 4242"
+              placeholder="0000 0000 0000 0000"
               className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -476,7 +482,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
                     raw.length > 2 ? `${raw.slice(0, 2)}/${raw.slice(2)}` : raw
                   );
                 }}
-                placeholder="08/28"
+                placeholder="MM/YY"
                 className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
               />
             </div>
@@ -496,7 +502,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
                 onChange={(e) =>
                   setCardCvc(e.target.value.replace(/[^\d]/g, '').slice(0, 4))
                 }
-                placeholder="424"
+                placeholder="000"
                 className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
               />
             </div>

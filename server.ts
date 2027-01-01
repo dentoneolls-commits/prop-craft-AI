@@ -18,12 +18,6 @@ const isProduction = process.env.NODE_ENV === 'production';
 const TOKEN_SECRET =
   process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
-// SHA-256 digest for fallback verification when ADMIN_UNLOCK_PIN is unset in preview
-const DEFAULT_ADMIN_PIN_DIGEST = Buffer.from(
-  '02cf62656564decc54131e85c0415cbad4eb573a24278854fe8bc4aa3fe45268',
-  'hex'
-);
-
 interface PropertyInput {
   propertyTitle: string;
   propertyType: string;
@@ -139,18 +133,11 @@ function sliceFirst15Percent(text: string): string {
 
 function verifyAdminPin(pinInput: string): boolean {
   const cleaned = pinInput.trim();
-  if (!cleaned) return false;
-  const envPin = process.env.ADMIN_UNLOCK_PIN?.trim();
-  if (envPin) {
-    const a = Buffer.from(cleaned, 'utf8');
-    const b = Buffer.from(envPin, 'utf8');
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-  }
-  const digest = crypto.createHash('sha256').update(cleaned, 'utf8').digest();
-  return (
-    digest.length === DEFAULT_ADMIN_PIN_DIGEST.length &&
-    crypto.timingSafeEqual(digest, DEFAULT_ADMIN_PIN_DIGEST)
-  );
+  const targetPin = process.env.ADMIN_UNLOCK_PIN?.trim();
+  if (!cleaned || !targetPin) return false;
+  const a = Buffer.from(cleaned, 'utf8');
+  const b = Buffer.from(targetPin, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function computeStats(kit: FullPropertyKit) {
@@ -188,18 +175,15 @@ async function createServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
-  // Serve public assets explicitly so manifest.json, sw.js, icons, robots.txt, sitemap.xml work in dev & prod
   const publicDir = path.resolve(__dirname, 'public');
   if (fs.existsSync(publicDir)) {
     app.use(express.static(publicDir));
   }
 
-  // Health check
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok' });
   });
 
-  // Verify stored token
   app.post('/api/auth/verify-token', (req: Request, res: Response) => {
     const token = extractBearerToken(req) || req.body?.token;
     const payload = verifyUnlockToken(token);
@@ -209,7 +193,6 @@ async function createServer() {
     return res.json({ valid: true, tier: payload.tier, kitId: payload.kitId });
   });
 
-  // Generate 5-in-1 Property Marketing & Host Kit via Gemini 4 Hydrogen
   app.post('/api/generate-kit', async (req: Request, res: Response) => {
     try {
       const apiKey = process.env.GEMINI_API_KEY;
@@ -276,12 +259,12 @@ async function createServer() {
 Requirements:
 1. listingDescriptions.airbnbTitle: Punchy 45-55 char Airbnb search headline.
 2. listingDescriptions.airbnbSummary: Concise 2-sentence hook for Airbnb / Booking.com.
-3. listingDescriptions.masterDescription: Rich, high-converting 280-360 word luxury real estate narrative (zero clichés, concrete sensory details, neighborhood anchors, clear spatial flow).
+3. listingDescriptions.masterDescription: Rich, high-converting 280-360 word luxury real estate narrative.
 4. listingDescriptions.zillowListing: Tailored 140-180 word brokerage listing formatted for Zillow / MLS buyers or renters.
-5. listingDescriptions.buyRentKenyaAndProperty24: Tailored 140-180 word listing adapted for BuyRentKenya & Property24 conventions (highlighting security, backup utilities, connectivity, and lifestyle proximity).
+5. listingDescriptions.buyRentKenyaAndProperty24: Tailored 140-180 word listing adapted for BuyRentKenya & Property24 conventions.
 6. socialMediaKit: Engaging Instagram carousel caption with line breaks and CTA, a 30-second TikTok/Reels script + caption with a 3-second hook, a Facebook Marketplace/Groups post, and 12 relevant localized hashtags.
-7. welcomeBook: Warm guest welcome overview, Wi-Fi & self-check-in instructions template (with clear placeholders like [WIFI_NAME], [DOOR_CODE]), 6 polite yet firm House Rules, 5 curated local recommendations realistic for ${input.location}, and a 5-step Check-Out checklist.
-8. inquiryScripts: 5 diplomatic tenant/guest pre-screening questions, a high-intent guest booking reply, a corporate/long-term tenant reply, and a polite discount negotiation pushback script that protects nightly/monthly rate.
+7. welcomeBook: Warm guest welcome overview, Wi-Fi & self-check-in instructions template, 6 polite yet firm House Rules, 5 curated local recommendations realistic for ${input.location}, and a 5-step Check-Out checklist.
+8. inquiryScripts: 5 diplomatic tenant/guest pre-screening questions, a high-intent guest booking reply, a corporate/long-term tenant reply, and a polite discount negotiation pushback script.
 9. roiAssumptions: Realistic underwriting estimates in USD (suggestedOccupancyPercent 50-85, estimatedMonthlyExpensesUsd, annualAppreciationPercent 3-11, estimatedPropertyValueUsd).`;
 
       const response = await ai.models.generateContent({
@@ -289,7 +272,7 @@ Requirements:
         contents: prompt,
         config: {
           systemInstruction:
-            'You are PropCraft AI, an elite luxury real estate copywriter, short-term rental operations strategist, and underwriting analyst. Output crisp, publication-ready JSON with zero markdown wrappers inside prose unless natural line breaks.',
+            'You are PropCraft AI, an elite luxury real estate copywriter, short-term rental operations strategist, and underwriting analyst. Output crisp, publication-ready JSON with zero markdown wrappers inside prose.',
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -414,7 +397,6 @@ Requirements:
       );
       const stats = computeStats(fullKit);
 
-      // Check if caller already has an active Agency unlimited token
       const tokenPayload = verifyUnlockToken(extractBearerToken(req));
       if (tokenPayload && tokenPayload.tier === 'agency') {
         unlockedKits.add(kitId);
@@ -430,7 +412,6 @@ Requirements:
         });
       }
 
-      // Strictly withhold locked 85% + other tabs from network payload & DOM
       return res.json({
         kitId,
         createdAt,
@@ -449,7 +430,6 @@ Requirements:
     }
   });
 
-  // Retrieve kit (respects strict unlock state)
   app.get('/api/kit/:kitId', (req: Request, res: Response) => {
     const kitId = String(req.params.kitId || '');
     const kit = kitStore.get(kitId);
@@ -485,7 +465,6 @@ Requirements:
     });
   });
 
-  // M-Pesa Pochi la Biashara verification (requires 10-char M-Pesa receipt code)
   app.post('/api/unlock/mpesa', (req: Request, res: Response) => {
     const kitId = String(req.body?.kitId || '').trim();
     const receiptCode = String(req.body?.receiptCode || '')
@@ -504,7 +483,7 @@ Requirements:
     if (!/^[A-Z0-9]{10}$/.test(receiptCode)) {
       return res.status(400).json({
         error:
-          'Please enter a valid 10-character M-Pesa transaction receipt code (letters and digits, e.g. SLK8492ABC).',
+          'Please enter a valid 10-character M-Pesa transaction receipt code (e.g. XXXXXXXXXX).',
       });
     }
 
@@ -523,7 +502,6 @@ Requirements:
     });
   });
 
-  // Card / International (Paystack / Stripe) checkout unlock
   app.post('/api/unlock/card', (req: Request, res: Response) => {
     const kitId = String(req.body?.kitId || '').trim();
     const email = String(req.body?.email || '').trim();
@@ -561,10 +539,15 @@ Requirements:
     });
   });
 
-  // Admin secret PIN unlock (server-verified only)
   app.post('/api/admin-unlock', (req: Request, res: Response) => {
     const pin = String(req.body?.pin || '');
     const kitId = String(req.body?.kitId || '').trim();
+
+    if (!process.env.ADMIN_UNLOCK_PIN?.trim()) {
+      return res.status(503).json({
+        error: 'ADMIN_UNLOCK_PIN is not configured on the server.',
+      });
+    }
 
     if (!verifyAdminPin(pin)) {
       return res.status(401).json({ error: 'Invalid administrator PIN.' });
